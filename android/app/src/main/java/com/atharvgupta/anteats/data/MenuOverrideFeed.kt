@@ -167,6 +167,24 @@ object MenuOverrideFeed {
                     ),
                 ),
             ),
+            MenuOverride(
+                date = "2026-11-30",
+                hall = "anteatery",
+                period = "Dinner",
+                stationID = "1929",
+                stationName = "The Twisted Root",
+                kind = "replace",
+                verified = true,
+                note = "Atharv photographed the Anteatery Twisted Root dinner board: Cajun Tofu Taco with Cilantro Lime Rice, 230 cal, Vegan, Plant Forward.",
+                items = listOf(
+                    MenuOverrideItem(
+                        id = "override:anteatery-dinner-1929-cajun-tofu-taco-2026-11-30",
+                        name = "Cajun Tofu Taco with Cilantro Lime Rice",
+                        calories = 230,
+                        dietaryTags = listOf("Vegan", "Vegetarian", "Plant Forward"),
+                    ),
+                ),
+            ),
         ),
         corrections = listOf(
             MenuCorrection(

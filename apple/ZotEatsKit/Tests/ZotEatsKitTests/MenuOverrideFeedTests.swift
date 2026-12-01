@@ -245,6 +245,52 @@ struct MenuOverrideFeedTests {
         )
     }
 
+    @Test func nov30ReplaceDropsStackedHubTwistedRootForPhotographedCajunTofuTaco() {
+        func tr(_ id: String, _ name: String, _ cal: Int) -> MenuItem {
+            MenuItem(
+                id: id, name: name, description: nil, calories: cal, servingSize: nil,
+                allergens: [], dietaryTags: ["Vegan", "Vegetarian"], stationID: "1929"
+            )
+        }
+        let potato = MenuItem(
+            id: "potato", name: "Overstuffed Potato", description: nil, calories: 379,
+            servingSize: nil, allergens: [], dietaryTags: [], stationID: "1926"
+        )
+        let dinner = DiningMenu(
+            locationId: "anteatery",
+            date: "2026-11-30",
+            period: "Dinner",
+            stations: [
+                MenuStation(
+                    name: "The Twisted Root",
+                    items: [
+                        tr("1923_101628_M3854_1_3690", "Penne", 95),
+                        tr("1923_101628_M35168_1_1114", "Eggplant Parmesan", 392),
+                        tr("1923_101628_M4616_1_391543", "Cajun Tofu", 45),
+                    ],
+                    stationID: "1929"
+                ),
+                MenuStation(name: "Fire and Ice", items: [potato], stationID: "1926"),
+            ]
+        )
+        let combined = MenuOverrideFeed.applying(MenuOverrideFeed.bundled, to: dinner)
+        let twisted = combined.stations.first { $0.stationID == "1929" }
+        #expect(twisted?.items.map(\.name) == ["Cajun Tofu Taco with Cilantro Lime Rice"])
+        #expect(twisted?.items.first?.calories == 230)
+        #expect(twisted?.items.first?.dietaryTags.contains("Vegan") == true)
+        #expect(twisted?.items.first?.id.hasPrefix("override:") == true)
+        #expect(combined.stations.first?.stationID == "1929")
+        #expect(combined.stations.contains { $0.stationID == "1926" })
+
+        let brandywine = DiningMenu(
+            locationId: "brandywine",
+            date: "2026-11-30",
+            period: "Dinner",
+            stations: [MenuStation(name: "The Twisted Root", items: [tr("b", "Spicy Vegetable Gumbo", 39)], stationID: "1893")]
+        )
+        #expect(MenuOverrideFeed.applying(MenuOverrideFeed.bundled, to: brandywine) == brandywine)
+    }
+
     @Test func combiningKeepsLiveRowsAndAddsBundledBoardReplace() {
         let live = MenuOverrideFeed.Feed(
             overrides: [
